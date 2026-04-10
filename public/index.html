@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Login - AgroTrack</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+
+<style>
+body{
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  background: url('img/bg.jpg') no-repeat center center;
+  background-size: cover;
+}
+.box{
+  background:white;
+  padding:30px;
+  border-radius:10px;
+  width:400px;
+  text-align:center;
+}
+input{
+  width:80%;
+  padding:14px;
+  font-size:20px;
+  border-radius:8px;
+  margin-bottom:15px;
+}
+button{
+  width:85%;
+  padding:14px;
+  font-size:22px;
+  border-radius:10px;
+  background:#00c6ff;
+  color:white;
+  border:none;
+  cursor:pointer;
+}
+.logo-area{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  margin-bottom:20px;
+}
+.logo-area img{
+  width:80px;
+  height:80px;
+}
+.logo-area h2{
+  font-size:28px;
+  margin:0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+  <div class="logo-area">
+    <img src="img/logo.jpg" alt="logo">
+    <h2>AgroTrack</h2>
+  </div>
+
+  <input id="username" placeholder="Username">
+  <input id="password" type="password" placeholder="Password">
+
+  <button onclick="login()">Login</button>
+</div>
+
+<script>
+
+// kalau sudah login → langsung ke dashboard
+const user = localStorage.getItem("user");
+
+if(user && user !== "undefined"){
+  window.location.href = "Dashboard.html";
+}
+
+function login(){
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value.trim();
+
+  if(!username || !password){
+    alert('Isi username dan password!');
+    return;
+  }
+
+  fetch('https://arissinaga.github.io/AgroTrack/',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({ username, password })
+  })
+  .then(res=>{
+    if(!res.ok) throw new Error();
+    return res.json();
+  })
+  .then(data=>{
+    // 🔥 simpan user ke browser
+    localStorage.setItem("user", JSON.stringify(data.user));
+
+    // pindah ke dashboard
+    window.location.href = "Dashboard.html";
+  })
+  .then(data=>{
+  console.log("DATA LOGIN:", data); // 🔥 penting
+
+  if(!data.user){
+    alert("Login gagal (data user kosong)");
+    return;
+  }
+
+  localStorage.setItem("user", JSON.stringify(data.user));
+  window.location.href = "Dashboard.html";
+})
+  .catch(()=>{
+    alert('Username atau password salah!');
+  });
+  
+}
+
+</script>
+
+</body>
+</html>
